@@ -11,8 +11,10 @@ export function openPropHuntRelay(client, room, actor, port) {
   const reads = new Map(); // user id -> channel
   const joined = new Set();
   let closed = false;
-  // Host lane: 5 packets/s from the game; guest lane: input at up to 5/s plus actions.
-  const rate = isHost ? 0.007 : 0.009;
+  // Tokens per ms. The game sends 5 host packets/s and guest input at most 5/s plus actions.
+  // Worst case with five relayed guests stays near the Free plan's 100 messages/s
+  // (each broadcast counts once plus once per recipient).
+  const rate = 0.007;
   let tokens = 3;
   let refill = performance.now();
 

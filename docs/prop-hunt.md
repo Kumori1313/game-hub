@@ -17,7 +17,7 @@ The host connects to each guest over WebRTC (a star). If a guest's direct link d
 ## Limits
 
 - Request budget: each hub tab makes about 24 room calls a minute plus signaling polls (750 ms while connecting, then 2.5 s), well under the 600-per-minute budget.
-- Relay: at most 5 host packets/s fanned out to five guests (25 deliveries) plus up to 9 packets/s per guest, below 90 messages a second for a full lobby. Packets stay under 16,000 characters.
+- Relay: the Free plan allows 100 Realtime messages per second, shared with the other games; a broadcast counts once plus once per recipient. With five relayed guests the host lane costs 5 × 6 = 30/s and guest input at most 5 × 5 × 2 = 50/s, about 80/s for one full match. Guests send input only when it changes plus a 1 s keepalive, so typical use is far lower; the hub page caps each lane at 7 packets/s. Direct connections cost nothing. Packets stay under 16,000 characters.
 
 ## Run locally
 

@@ -44,7 +44,7 @@ const games = [
     titleId: 'sniper-duels-title',
     linkId: 'sniper-duels-link',
     linkLabel: 'Open Sniper Duels lobbies',
-    players: '2 players',
+    players: '2–4 players',
     provider: 'Vortezler',
     launchPath: '/game-hub/?game=sniper-duels',
   },

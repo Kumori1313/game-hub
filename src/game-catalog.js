@@ -38,6 +38,16 @@ const games = [
     provider: 'Vortezler',
     launchPath: '/game-hub/?game=cs-web',
   },
+  {
+    slug: 'sniper-duels',
+    title: 'Sniper Duels',
+    titleId: 'sniper-duels-title',
+    linkId: 'sniper-duels-link',
+    linkLabel: 'Open Sniper Duels lobbies',
+    players: '2 players',
+    provider: 'Vortezler',
+    launchPath: '/game-hub/?game=sniper-duels',
+  },
 ];
 
 function element(tag, className, text) {
@@ -54,6 +64,7 @@ export function mountGameCatalog(container, { dev = false } = {}) {
   for (const game of games) {
     if (game.slug === 'relay-room' && import.meta.env.VITE_ENABLE_RELAY_ROOM !== 'true') continue;
     if (game.slug === 'cs-web' && import.meta.env.VITE_ENABLE_CS_WEB !== 'true') continue;
+    if (game.slug === 'sniper-duels' && import.meta.env.VITE_ENABLE_SNIPER_DUELS !== 'true') continue;
     const card = element('li', 'game-card');
     const title = element('h3', '', game.title);
     title.id = game.titleId;

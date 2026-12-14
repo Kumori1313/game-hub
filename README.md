@@ -105,3 +105,7 @@ Two guests can play the co-op flashlight prototype through the shared lobby syst
 ## Counter-Attack Web
 
 Open **Counter-Attack Web lobbies** to host or join a two-player match on the game owner’s site. See [Counter-Attack Web integration](docs/cs-web.md) for connection behavior and local tests.
+
+## Sniper Duels
+
+Open **Sniper Duels lobbies** to host or join a one-against-one sniper duel on the game owner’s site. See [Sniper Duels integration](docs/sniper-duels.md) for connection behavior and local tests.

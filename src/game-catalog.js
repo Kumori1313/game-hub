@@ -38,6 +38,16 @@ const games = [
     provider: 'Vortezler',
     launchPath: '/game-hub/?game=cs-web',
   },
+  {
+    slug: 'prop-hunt',
+    title: 'Prop Hunt',
+    titleId: 'prop-hunt-title',
+    linkId: 'prop-hunt-link',
+    linkLabel: 'Open Prop Hunt lobbies',
+    players: '2–6 players',
+    provider: 'Vortezler',
+    launchPath: '/game-hub/?game=prop-hunt',
+  },
 ];
 
 function element(tag, className, text) {
@@ -54,6 +64,7 @@ export function mountGameCatalog(container, { dev = false } = {}) {
   for (const game of games) {
     if (game.slug === 'relay-room' && import.meta.env.VITE_ENABLE_RELAY_ROOM !== 'true') continue;
     if (game.slug === 'cs-web' && import.meta.env.VITE_ENABLE_CS_WEB !== 'true') continue;
+    if (game.slug === 'prop-hunt' && import.meta.env.VITE_ENABLE_PROP_HUNT !== 'true') continue;
     const card = element('li', 'game-card');
     const title = element('h3', '', game.title);
     title.id = game.titleId;

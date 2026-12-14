@@ -7,7 +7,7 @@ const localGame = 'http://127.0.0.1:5179/sniper-duels/';
 export function mountSniperDuelsRoom(container, client) {
   container.setAttribute('aria-labelledby', 'sd-title');
   container.innerHTML = `<h2 id="sd-title">Sniper Duels</h2>
-    <p class="hint">A one-on-one sniper duel. The room creator runs the match and picks the map.</p>
+    <p class="hint">A sniper free-for-all for 2–4 players. The room creator runs the match, picks the map and can add computer players.</p>
     <div id="sd-discovery">
       <div class="lobby-actions">
         <button class="button" type="button" id="sd-create">Create public lobby</button>
@@ -48,11 +48,31 @@ export function mountSniperDuelsRoom(container, client) {
   let busy = false;
   let signaling = false;
   let queuedSignal;
-  let lastSignal;
   let fastPollUntil = 0;
   let nextPoll = 0;
   let syncing = false;
   let nextHeartbeat = 0;
+  // Setup messages already passed on (the server returns the newest ones on every poll).
+  let seenSignals = new Set();
+  // Members' keys for the game: a hash of lobby and user, so the game never sees user ids.
+  const keys = new Map();
+  let rosterSent = '';
+
+  async function memberKey(userId) {
+    const id = room.id + ':' + userId;
+    if (!keys.has(id)) {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
+      keys.set(id, [...new Uint8Array(digest).slice(0, 8)].map(b => b.toString(16).padStart(2, '0')).join(''));
+    }
+    return keys.get(id);
+  }
+  const keyOf = userId => (room ? keys.get(room.id + ':' + userId) : undefined);
+
+  /** The people in the match for the game: host first, then by seat. */
+  async function gameMembers() {
+    const ordered = [...room.members].sort((a, b) => (b.user_id === room.host_id) - (a.user_id === room.host_id) || a.seat - b.seat);
+    return Promise.all(ordered.map(async member => ({ key: await memberKey(member.user_id), name: member.display_name })));
+  }
 
   function closeBridge(message) {
     if (message && port) port.postMessage({ type: 'ended', message });
@@ -61,7 +81,8 @@ export function mountSniperDuelsRoom(container, client) {
     relay = null;
     port = null;
     queuedSignal = undefined;
-    lastSignal = undefined;
+    seenSignals = new Set();
+    rosterSent = '';
     launchId = null;
   }
 
@@ -72,7 +93,18 @@ export function mountSniperDuelsRoom(container, client) {
     else url.searchParams.delete('room');
     if (url.href !== location.href) history.replaceState(null, '', url);
     if (!next || next.status === 'closed') closeBridge('The lobby has ended. Return to Game Hub.');
+    else if (port && next.status === 'playing') void sendRoster();
     render();
+  }
+
+  /** Tells the game when someone has left the match (the member list only shrinks during play). */
+  async function sendRoster() {
+    const bound = port;
+    const members = await gameMembers();
+    const text = JSON.stringify(members);
+    if (bound !== port || !port || text === rosterSent) return;
+    if (rosterSent) port.postMessage({ type: 'roster', members });
+    rosterSent = text;
   }
 
   function removeFrame() {
@@ -93,7 +125,7 @@ export function mountSniperDuelsRoom(container, client) {
     node('sd-invite').hidden = !room?.join_code;
     node('sd-invite').textContent = room?.join_code ? 'Room code: ' + room.join_code : '';
     node('sd-start').hidden = room?.status !== 'waiting' || room.host_id !== actor;
-    node('sd-start').disabled = busy || !room?.playable || room.members.filter(member => member.connected).length !== 2;
+    node('sd-start').disabled = busy || !room?.playable || room.members.filter(member => member.connected).length < 2;
     node('sd-launch').hidden = !active;
     node('sd-match-leave').textContent = active ? 'Leave match' : 'Return to lobby';
     node('sd-status').textContent = room?.status === 'waiting' ? 'Waiting for the match to start.'
@@ -191,12 +223,15 @@ export function mountSniperDuelsRoom(container, client) {
       if (error) {
         showError(error);
         recipient.postMessage({ type: 'error', message: 'The lobby could not exchange connection details.' });
-      } else if (data) {
-        const current = JSON.stringify(data);
-        if (lastSignal !== current) {
-          lastSignal = current;
-          recipient.postMessage({ type: 'signal', message: data });
+      } else if (Array.isArray(data)) {
+        for (const item of data) {
+          const text = JSON.stringify(item);
+          const from = keyOf(item?.user);
+          if (!from || seenSignals.has(text)) continue;
+          seenSignals.add(text);
+          recipient.postMessage({ type: 'signal', from, message: item.message });
         }
+        if (seenSignals.size > 200) seenSignals = new Set([...seenSignals].slice(-100));
       }
     } finally {
       signaling = false;
@@ -206,35 +241,38 @@ export function mountSniperDuelsRoom(container, client) {
     }
   }
 
-  window.addEventListener('message', event => {
+  window.addEventListener('message', async event => {
     if (!frame || event.origin !== destination.origin || event.source !== frame.contentWindow
       || event.data?.type !== 'sniper-duels-ready' || event.data.launch !== launchId || room?.status !== 'playing') return;
+    const launch = launchId;
+    const members = await gameMembers();
+    const self = await memberKey(actor);
+    if (launch !== launchId || !frame || room?.status !== 'playing') return;
     port?.close();
     relay?.close();
     relay = null;
     const channel = new MessageChannel();
     port = channel.port1;
     const boundPort = port;
-    lastSignal = undefined;
+    seenSignals = new Set();
+    rosterSent = JSON.stringify(members);
     fastPollUntil = Date.now() + 25000;
     nextPoll = 0;
     boundPort.onmessage = ({ data }) => {
       if (boundPort !== port) return;
       if (data?.type === 'signal' && data.message && JSON.stringify(data.message).length <= 24000) void signal(data.message);
-      else if (data?.type === 'relay-start' && !relay) relay = openSniperDuelsRelay(client, room, room.host_id === actor, boundPort);
+      else if (data?.type === 'relay-start' && !relay) relay = openSniperDuelsRelay(client, room, actor, boundPort, keyOf);
       else if (data?.type === 'relay-packet') relay?.send(data.envelope);
       else if (data?.type === 'exit') void leaveMatch();
     };
     frame.contentWindow.postMessage({
-      type: 'sniper-duels-connect', launch: launchId, host: room.host_id === actor,
-      hostName: room.members.find(member => member.user_id === room.host_id)?.display_name,
-      peerName: room.members.find(member => member.user_id !== room.host_id)?.display_name,
+      type: 'sniper-duels-connect', launch: launchId, host: room.host_id === actor, self, members,
     }, destination.origin, [channel.port2]);
   });
 
   function create(visibility) {
     return perform(async () => {
-      const options = { p_capacity: 2, p_visibility: visibility };
+      const options = { p_capacity: 4, p_visibility: visibility };
       if (visibility === 'private' && node('sd-long-code').checked) options.p_long_code = true;
       const id = await action('create', null, options);
       setRoom(await action('heartbeat', id));
@@ -260,6 +298,8 @@ export function mountSniperDuelsRoom(container, client) {
     frame = document.createElement('iframe');
     frame.title = 'Sniper Duels match';
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock');
+    // Full screen lets the game keep Ctrl+W and similar keys while playing.
+    frame.allow = 'fullscreen';
     frame.src = url.href;
     node('sd-frame').append(frame);
     node('sd-match-stage').hidden = false;

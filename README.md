@@ -108,4 +108,4 @@ Open **Counter-Attack Web lobbies** to host or join a two-player match on the ga
 
 ## Sniper Duels
 
-Open **Sniper Duels lobbies** to host or join a one-against-one sniper duel on the game owner’s site. See [Sniper Duels integration](docs/sniper-duels.md) for connection behavior and local tests.
+Open **Sniper Duels lobbies** to host or join a sniper free-for-all for 2–4 players (plus computer players) on the game owner’s site. See [Sniper Duels integration](docs/sniper-duels.md) for connection behavior and local tests.

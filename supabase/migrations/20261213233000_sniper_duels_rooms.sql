@@ -1,20 +1,27 @@
--- Sniper Duels: a 2-player room game run in an iframe, like Counter-Attack Web.
--- The room creator's browser runs the match. The hub only seats the two players, passes
--- WebRTC connection setup through sniper_duels_signal, and relays match packets on private
--- Realtime topics sniper-duels:<lobby>:<round>:host|peer when a direct connection fails.
--- Either player leaving closes the room. Listed as not playable until it is enabled.
+-- Sniper Duels: a 2–4 player room game run in an iframe, like Counter-Attack Web (the host
+-- can add computer players inside the game). The room creator's browser runs the match. The
+-- hub only seats the players, passes WebRTC connection setup between the host and each guest
+-- through sniper_duels_signal, and relays match packets on private Realtime topics when a
+-- direct connection fails: sniper-duels:<lobby>:<round>:host (the host publishes, everyone
+-- reads) and :peer:<user> (that guest publishes, the host reads). The host leaving closes
+-- the room; a guest leaving a running match only gives up their seat, unless fewer than two
+-- players would be left. Listed as not playable until it is enabled.
 BEGIN;
 
 INSERT INTO public.game_catalog(id,name,min_players,capacity,playable,contract_version,launch_path)
-VALUES ('sniper-duels','Sniper Duels',2,2,false,2,'/sniper-duels/');
+VALUES ('sniper-duels','Sniper Duels',2,4,false,2,'/sniper-duels/');
 
 SET local check_function_bodies = off;
 
+-- One row per sender and recipient connection (`to`, or 'ready' for a guest's announcement),
+-- so the host's setup for one guest does not overwrite another's. Each sender keeps its 8 newest.
 CREATE TABLE "game_private"."sniper_duels_signals" (
-  "lobby_id" uuid  NOT NULL,
-  "user_id"  uuid  NOT NULL,
-  "message"  jsonb NOT NULL,
-  CONSTRAINT "sniper_duels_signals_pkey" PRIMARY KEY (lobby_id, user_id)
+  "lobby_id"   uuid        NOT NULL,
+  "user_id"    uuid        NOT NULL,
+  "slot"       text        NOT NULL,
+  "message"    jsonb       NOT NULL,
+  "updated_at" timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT "sniper_duels_signals_pkey" PRIMARY KEY (lobby_id, user_id, slot)
 );
 
 ALTER TABLE "game_private"."sniper_duels_signals"
@@ -41,8 +48,8 @@ begin
     if room.status<>'waiting' then raise exception 'The room has ended.'; end if;
     if (select count(*) from game_private.memberships m where m.lobby_id=lobby and exists
         (select 1 from game_private.connections c where c.lobby_id=lobby
-         and c.user_id=m.user_id and c.expires_at>now()))<>2 then
-      raise exception 'Two connected players are required.';
+         and c.user_id=m.user_id and c.expires_at>now()))<2 then
+      raise exception 'At least two connected players are required.';
     end if;
     update game_private.lobbies set status='playing' where id=lobby;
     perform game_private.sync_summary(lobby);
@@ -50,9 +57,19 @@ begin
   elsif event in ('rematch','cancel_rematch') then
     -- Rematches happen inside the game; a new lobby is needed only after leaving.
     raise exception 'Create a new lobby for another match.';
-  elsif room.status in ('waiting','playing') and (room.host_id=actor or room.status='playing') then
-    perform game_private.close_lobby(lobby,'A player left the room.');
+  elsif room.status in ('waiting','playing') and room.host_id=actor then
+    perform game_private.close_lobby(lobby,'The host left the room.');
     delete from game_private.memberships where lobby_id=lobby;
+    perform game_private.sync_summary(lobby);
+    return 'true'::jsonb;
+  elsif room.status='playing' then
+    if (select count(*) from game_private.memberships m where m.lobby_id=lobby and m.user_id<>actor)<2 then
+      perform game_private.close_lobby(lobby,'Too few players are left.');
+      delete from game_private.memberships where lobby_id=lobby;
+    else
+      -- The others play on; this player's signals go with the seat.
+      delete from game_private.memberships where lobby_id=lobby and user_id=actor;
+    end if;
     perform game_private.sync_summary(lobby);
     return 'true'::jsonb;
   end if;
@@ -98,12 +115,18 @@ begin
           or length(p_message->>'sdp')=0))))
     then raise exception 'Invalid connection setup message.' using errcode='22023';
     end if;
-    insert into game_private.sniper_duels_signals(lobby_id,user_id,message)
-      values(p_lobby,actor,p_message)
-      on conflict(lobby_id,user_id) do update set message=excluded.message;
+    insert into game_private.sniper_duels_signals(lobby_id,user_id,slot,message,updated_at)
+      values(p_lobby,actor,coalesce(p_message->>'to','ready'),p_message,clock_timestamp())
+      on conflict(lobby_id,user_id,slot) do update set message=excluded.message,updated_at=excluded.updated_at;
+    delete from game_private.sniper_duels_signals s where s.lobby_id=p_lobby and s.user_id=actor
+      and s.slot not in (select k.slot from game_private.sniper_duels_signals k
+        where k.lobby_id=p_lobby and k.user_id=actor order by k.updated_at desc limit 8);
   end if;
-  return (select s.message from game_private.sniper_duels_signals s
-    where s.lobby_id=p_lobby and s.user_id<>actor
+  -- The host sees every guest's setup; a guest sees only the host's (each guest's game keeps
+  -- what is addressed to its own connection).
+  return (select coalesce(jsonb_agg(jsonb_build_object('user',s.user_id,'message',s.message) order by s.updated_at),'[]'::jsonb)
+    from game_private.sniper_duels_signals s
+    where s.lobby_id=p_lobby and s.user_id<>actor and (actor=host or s.user_id=host)
     and exists(select 1 from game_private.connections c where c.lobby_id=p_lobby
                and c.user_id=s.user_id and c.expires_at>now()));
 end;
@@ -128,7 +151,12 @@ CREATE OR REPLACE FUNCTION game_private.sniper_duels_relay_allowed (
       and exists(select 1 from game_private.connections c where c.lobby_id=l.id
                  and c.user_id=m.user_id and c.expires_at>now())
       and (topic='sniper-duels:'||l.id||':'||l.round||':host' and (not publishing or l.host_id=m.user_id)
-        or topic='sniper-duels:'||l.id||':'||l.round||':peer' and (not publishing or l.host_id<>m.user_id))
+        -- A guest's own lane.
+        or topic='sniper-duels:'||l.id||':'||l.round||':peer:'||m.user_id and l.host_id<>m.user_id
+        -- The host reads every guest's lane.
+        or not publishing and l.host_id=m.user_id and exists(select 1 from game_private.memberships g
+           where g.lobby_id=l.id and g.user_id<>l.host_id
+           and topic='sniper-duels:'||l.id||':'||l.round||':peer:'||g.user_id))
   );
 $function$;
 

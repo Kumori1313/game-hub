@@ -6,6 +6,7 @@ import { mountCsWebRoom } from './cs-web-room.js';
 import { embeddedGames, embeddedGameUrl } from './embedded-games.js';
 import { connectEmbeddedMatch } from './embedded-match.js';
 import { mountEmbeddedRoom } from './embedded-room.js';
+import { mountLastShellRoom } from './last-shell-room.js';
 import { mountGameCatalog } from './game-catalog.js';
 
 document.querySelector('#app').innerHTML = `<a class="skip-link" href="#guest-entry">Skip to guest entry</a><header class="site-header"><nav class="nav-inner" aria-label="Main navigation"><a class="brand" href="/game-hub/" aria-label="Game Hub home"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 3h24l5 5v24l-5 5H8l-5-5V8Z" fill="none" stroke="currentColor"/><path d="M15 8v24M25 8v24M8 15h24M8 25h24" fill="none" stroke="currentColor" opacity=".5"/><path d="m8 8 4 4m0-4-4 4m20 20 4 4m0-4-4 4" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg><span>GAME<span class="brand-dot">/</span>HUB</span></a><div class="nav-links"><button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch to light mode">◑ Light mode</button></div></nav></header><section class="hero" aria-labelledby="mission"><div class="hero-inner"><div class="hero-copy"><h1 id="mission">Game Hub</h1></div><div class="hero-art" aria-hidden="true"></div></div></section><main class="content-layout"><div class="main-column"><section class="entry-panel" id="guest-entry" aria-labelledby="entry-title">
@@ -28,6 +29,7 @@ const flags = {
   VITE_ENABLE_CS_WEB: import.meta.env.VITE_ENABLE_CS_WEB,
   VITE_ENABLE_PROP_HUNT: import.meta.env.VITE_ENABLE_PROP_HUNT,
   VITE_ENABLE_SNIPER_DUELS: import.meta.env.VITE_ENABLE_SNIPER_DUELS,
+  VITE_ENABLE_LAST_SHELL: import.meta.env.VITE_ENABLE_LAST_SHELL,
 };
 const enabledGames = embeddedGames.filter(game => flags[game.flag] === 'true');
 const game = enabledGames.find(game => game.slug === new URLSearchParams(location.search).get('game'));
@@ -35,6 +37,8 @@ if (supabase && game) {
   selection.className = 'game-card';
   if (game.slug === 'cs-web') {
     mountCsWebRoom(selection, supabase);
+  } else if (game.slug === 'last-shell') {
+    mountLastShellRoom(selection, supabase);
   } else {
     const local = location.hostname === '127.0.0.1';
     mountEmbeddedRoom(selection, supabase, game, embeddedGameUrl(game, local), connectEmbeddedMatch);

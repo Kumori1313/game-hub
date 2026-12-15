@@ -109,3 +109,7 @@ Open **Counter-Attack Web lobbies** to host or join a two-player match on the ga
 ## Prop Hunt and Sniper Duels
 
 Prop Hunt supports 2–6 people and Sniper Duels supports 2–4. Both use Game Hub lobbies and run on the game owner’s site. See [Prop Hunt and Sniper Duels integration](docs/embedded-games.md) for local setup, tests, and rollout.
+
+## Last Shell
+
+Open **Last Shell lobbies** to host or join a two-player shotgun duel on the game owner’s site. The rules and the secret shell order run on the hub’s backend; each player’s frame receives only their own view. **Practice vs bot** opens a local match without a lobby. See [Last Shell integration](docs/last-shell.md) for the server rules, bridge and local tests.

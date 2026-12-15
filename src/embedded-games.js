@@ -38,7 +38,6 @@ export const embeddedGames = [
     localPort: 5180,
     livePath: '/last-shell/',
     flag: 'VITE_ENABLE_LAST_SHELL',
-    hint: 'Two players. The hub runs the rules; Practice vs bot needs no lobby.',
   },
 ];
 

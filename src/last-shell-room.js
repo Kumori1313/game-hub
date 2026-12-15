@@ -4,16 +4,14 @@
 // a MessagePort bound to that origin, the frame and a launch id. No session
 // token, room code or other player's secrets ever reach the frame.
 const gameId = 'last-shell';
-const liveGame = 'https://vortezler.github.io/last-shell/';
-const localGame = 'http://127.0.0.1:5180/last-shell/';
 const arenas = [['random', 'Random'], ['bunker', 'Flooded Bunker'], ['casino', 'Abandoned Casino'], ['ship', 'Storm Cargo Ship'], ['saloon', 'Frontier Saloon']];
 const lengths = [['1', '1 round'], ['3', 'Best of 3'], ['5', 'Best of 5']];
 
-export function mountLastShellRoom(container, client) {
+export function mountLastShellRoom(container, client, destination) {
   container.setAttribute('aria-labelledby', 'ls-title');
   const options = list => list.map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
   container.innerHTML = `<h2 id="ls-title">Last Shell</h2>
-    <p class="hint">A turn-based shotgun duel for two players. Each load has live and blank shells in a secret order; use items, then shoot yourself or your opponent.</p>
+    <p class="hint">A turn-based duel for two players. The server keeps the shell order hidden.</p>
     <div id="ls-discovery">
       <div class="lobby-actions">
         <button class="button" type="button" id="ls-create">Create public lobby</button>
@@ -58,7 +56,6 @@ export function mountLastShellRoom(container, client) {
   const node = id => container.querySelector('#' + id);
   node('ls-length').value = '3';
   const connection = crypto.randomUUID();
-  const destination = new URL(location.hostname === '127.0.0.1' ? localGame : liveGame);
   let actor, room, frame, port, launchId, launchMode;
   let busy = false;
   let syncing = false;
@@ -68,6 +65,8 @@ export function mountLastShellRoom(container, client) {
   let since = 0;
   let matchId = null;
   let sentInitial = false;
+  let viewTime = 0;
+  let revision = 0;
 
   function arenaLabel(value) { return (arenas.find(([key]) => key === value) ?? arenas[0])[1]; }
   function lengthLabel(value) { return (lengths.find(([key]) => key === String(value)) ?? lengths[1])[1]; }
@@ -80,6 +79,8 @@ export function mountLastShellRoom(container, client) {
     since = 0;
     matchId = null;
     sentInitial = false;
+    viewTime = 0;
+    revision = 0;
   }
 
   function removeFrame() {
@@ -125,7 +126,7 @@ export function mountLastShellRoom(container, client) {
     node('ls-settings-text').textContent = settings
       ? `${arenaLabel(settings.match?.arena ?? settings.arena)} · ${lengthLabel(settings.match?.best_of ?? settings.best_of)}` : '';
     node('ls-start').hidden = room?.status !== 'waiting' || !host;
-    node('ls-start').disabled = busy || !room?.playable || room.members.filter(member => member.connected).length !== 2;
+    node('ls-start').disabled = busy || configuring || !room?.playable || room.members.filter(member => member.connected).length !== 2;
     node('ls-launch').hidden = !active || (frame && launchMode === 'match');
     node('ls-match-leave').textContent = launchMode === 'bot' ? 'Close practice' : room?.status === 'playing' ? 'Leave match' : 'Return to lobby';
     const match = settings?.match;
@@ -222,10 +223,14 @@ export function mountLastShellRoom(container, client) {
     if (!port || !view) return;
     const nextMatch = view.match?.match_id ?? null;
     const changed = nextMatch !== matchId;
+    // A poll can arrive after a newer action response. Keep the frame on the newer view.
+    if (view.server_time < viewTime || (!changed && view.match?.revision < revision)) return;
     port.postMessage({ type: 'view', view, initial: initial || !sentInitial || changed });
     sentInitial = true;
     matchId = nextMatch;
     since = view.match?.last_seq ?? 0;
+    viewTime = view.server_time;
+    revision = view.match?.revision ?? 0;
   }
 
   async function pollView() {
@@ -284,6 +289,8 @@ export function mountLastShellRoom(container, client) {
     since = 0;
     matchId = null;
     sentInitial = false;
+    viewTime = 0;
+    revision = 0;
     boundPort.onmessage = ({ data }) => void onPortMessage(data, boundPort);
     const settings = room?.last_shell;
     const name = room?.members.find(member => member.user_id === actor)?.display_name
@@ -332,6 +339,7 @@ export function mountLastShellRoom(container, client) {
   }
   async function sendSettings() {
     configuring = true;
+    render();
     const id = room.id;
     try {
       while (desiredSettings) {

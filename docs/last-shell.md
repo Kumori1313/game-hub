@@ -2,6 +2,8 @@
 
 Game Hub opens Last Shell lobbies at `/game-hub/?game=last-shell`. A lobby holds exactly two players. Create a public or code-only lobby, wait for the second guest, and start. Before starting, the host picks the arena (Flooded Bunker, Abandoned Casino, Storm Cargo Ship, Frontier Saloon or Random) and the match length (1 round, best of 3 or best of 5). The match opens automatically for both players in an embedded view served from the game's own site, [Last Shell on GitHub Pages](https://vortezler.github.io/last-shell/). **Practice vs bot** opens a local match against a bot without a lobby; it never touches the backend.
 
+Vortezler's Last Shell client and Three.js are MIT licensed. Its shotgun model is CC0. [Source and asset credits](https://github.com/Vortezler/last-shell/blob/main/THIRD_PARTY.md)
+
 Each round starts both players at 4 health. Each load holds 2–8 shells with at least one live and one blank; both players see the counts, never the order. On a turn a player uses any number of items, then shoots themselves or the opponent. A live shell removes 1 health (2 when overcharged). A blank aimed at yourself keeps your turn. Turns have a 45-second clock; on timeout the server shoots the opponent. The loser of a round starts the next; the first starter is random. After a match both players can agree to a rematch in the same lobby.
 
 ## Server-owned rules
@@ -33,7 +35,7 @@ The hub polls `shell_view` once a second during a match (every 4 s while the tab
 ## Run locally
 
 1. Start local Supabase and apply all hub migrations. Enable the catalog row: `update public.game_catalog set playable=true where id='last-shell';`. Set `VITE_ENABLE_LAST_SHELL=true` for the hub build or Vite server.
-2. In the Last Shell checkout run `npm ci` and `npm run dev` (serves `http://127.0.0.1:5180/last-shell/`).
+2. In the Last Shell checkout run `npm ci`, `npm run build`, and `npm run preview` to serve the production build at `http://127.0.0.1:5180/last-shell/`. Use `npm run dev` for development.
 3. Build the hub and start `node scripts/serve-session-test.mjs`. Open `http://127.0.0.1:4175/game-hub/` in two browser contexts.
 4. Run `npm run test:last-shell` against local Supabase. Stop the manual hub server and run `TEST_LAST_SHELL=true npm run test:e2e -- tests/browser/last-shell.spec.js`.
 
@@ -41,4 +43,4 @@ The game repository also replays every hub migration in an in-process Postgres (
 
 ## Deployment
 
-Publish the game through its repository's Pages workflow. Apply the hub migration, then set `playable=true` for `last-shell` when releasing. Set the Game Hub repository's `VITE_ENABLE_LAST_SHELL` Actions variable to `true` and rebuild the hub.
+Verify the game's Pages build, apply `20261215030000_last_shell_rooms.sql`, and set the Hub repository's `VITE_ENABLE_LAST_SHELL` Actions variable to `true`. Publish the Hub update, then enable the catalog row with `20261215044812_enable_last_shell.sql`. See the [release runbook](release-runbook.md).

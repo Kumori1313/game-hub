@@ -35,12 +35,12 @@ const enabledGames = embeddedGames.filter(game => flags[game.flag] === 'true');
 const game = enabledGames.find(game => game.slug === new URLSearchParams(location.search).get('game'));
 if (supabase && game) {
   selection.className = 'game-card';
+  const local = location.hostname === '127.0.0.1';
   if (game.slug === 'cs-web') {
     mountCsWebRoom(selection, supabase);
   } else if (game.slug === 'last-shell') {
-    mountLastShellRoom(selection, supabase);
+    mountLastShellRoom(selection, supabase, embeddedGameUrl(game, local));
   } else {
-    const local = location.hostname === '127.0.0.1';
     mountEmbeddedRoom(selection, supabase, game, embeddedGameUrl(game, local), connectEmbeddedMatch);
   }
 } else {

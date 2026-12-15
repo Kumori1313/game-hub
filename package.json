@@ -25,7 +25,8 @@
     "test:cs-web": "node --env-file=.env.local scripts/test-cs-web.mjs",
     "test:embedded-games": "node --env-file=.env.local scripts/test-embedded-games.mjs",
     "test:last-shell": "node --env-file=.env.local scripts/test-last-shell.mjs",
-    "test:jinx-larry": "node --env-file=.env.local scripts/test-jinx-larry.mjs"
+    "test:jinx-larry": "node --env-file=.env.local scripts/test-jinx-larry.mjs",
+    "test:board-games": "node --env-file=.env.local scripts/test-board-games.mjs"
   },
   "repository": {
     "type": "git",

@@ -46,7 +46,7 @@ export function mountGameCatalog(container, { dev = false, embeddedGames = [] } 
     titleId: game.slug + '-title',
     linkId: game.slug + '-link',
     linkLabel: 'Open ' + game.title + ' lobbies',
-    players: game.capacity === 2 ? '2 players' : '2–' + game.capacity + ' players',
+    players: game.players ?? (game.capacity === 2 ? '2 players' : '2–' + game.capacity + ' players'),
     provider: 'Vortezler',
     launchPath: '/game-hub/?game=' + game.slug,
   }));

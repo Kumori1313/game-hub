@@ -39,6 +39,15 @@ export const embeddedGames = [
     livePath: '/last-shell/',
     flag: 'VITE_ENABLE_LAST_SHELL',
   },
+  {
+    slug: 'jinx-larry',
+    title: 'Don\'t Jinx Larry',
+    capacity: 6,
+    players: '3–6 players',
+    localPort: 5181,
+    livePath: '/jinx-larry/',
+    flag: 'VITE_ENABLE_JINX_LARRY',
+  },
 ];
 
 export function embeddedGameUrl(game, local) {

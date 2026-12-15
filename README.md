@@ -113,3 +113,7 @@ Prop Hunt supports 2–6 people and Sniper Duels supports 2–4. Both use Game H
 ## Last Shell
 
 Open **Last Shell lobbies** to host or join a two-player shotgun duel on the game owner’s site. The rules and the secret shell order run on the hub’s backend; each player’s frame receives only their own view. **Practice vs bot** opens a local match without a lobby. See [Last Shell integration](docs/last-shell.md) for the server rules, bridge and local tests.
+
+## Don't Jinx Larry
+
+Open **Don't Jinx Larry lobbies** to host or join a word-matching party game for three to six players on the game owner’s site. One player is secretly Larry each round and wants everyone to say his word; everyone else wants to say something different. The rules, question bank and every answer stay on the hub’s backend; each player’s frame receives only their own view. See [Don't Jinx Larry integration](docs/jinx-larry.md) for the server rules, bridge, local tests and rollout.

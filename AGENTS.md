@@ -11,6 +11,7 @@ Game Hub is the discovery site for small multiplayer browser games. It is publis
 | Relay Room | `Kumori1313/Horror-Friendslop`, published by `Kumori1313/relay-room` | `/relay-room/` | Shared identity and lobbies, browser-hosted match |
 | Counter-Attack Web | Another owner's site | Embedded from its own origin | Game Hub lobbies through a message port |
 | Last Shell | `Vortezler/last-shell` | Embedded from its own origin | Game Hub lobbies; rules in SQL, views through a message port |
+| Don't Jinx Larry | `Vortezler/jinx-larry` | Embedded from its own origin | Game Hub lobbies (3–6 players); rules in SQL, views through a message port |
 
 - `src/`: the hub page. `game-catalog.js` holds the reviewed launch entries; `guest.js` and `guest-ui.js` handle guest identity; `cs-web-room.js` and `cs-web-relay.js` run Counter-Attack Web's lobby and relay.
 - `supabase/`: the single shared backend for the hub and every game. It holds `config.toml`, the SQL migrations, Realtime channel policies, and monitoring queries. Games must not create a second backend.

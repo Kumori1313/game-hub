@@ -6,6 +6,7 @@ import { mountCsWebRoom } from './cs-web-room.js';
 import { embeddedGames, embeddedGameUrl } from './embedded-games.js';
 import { connectEmbeddedMatch } from './embedded-match.js';
 import { mountEmbeddedRoom } from './embedded-room.js';
+import { mountJinxLarryRoom } from './jinx-larry-room.js';
 import { mountLastShellRoom } from './last-shell-room.js';
 import { mountGameCatalog } from './game-catalog.js';
 
@@ -30,6 +31,7 @@ const flags = {
   VITE_ENABLE_PROP_HUNT: import.meta.env.VITE_ENABLE_PROP_HUNT,
   VITE_ENABLE_SNIPER_DUELS: import.meta.env.VITE_ENABLE_SNIPER_DUELS,
   VITE_ENABLE_LAST_SHELL: import.meta.env.VITE_ENABLE_LAST_SHELL,
+  VITE_ENABLE_JINX_LARRY: import.meta.env.VITE_ENABLE_JINX_LARRY,
 };
 const enabledGames = embeddedGames.filter(game => flags[game.flag] === 'true');
 const game = enabledGames.find(game => game.slug === new URLSearchParams(location.search).get('game'));
@@ -40,6 +42,8 @@ if (supabase && game) {
     mountCsWebRoom(selection, supabase);
   } else if (game.slug === 'last-shell') {
     mountLastShellRoom(selection, supabase, embeddedGameUrl(game, local));
+  } else if (game.slug === 'jinx-larry') {
+    mountJinxLarryRoom(selection, supabase, embeddedGameUrl(game, local));
   } else {
     mountEmbeddedRoom(selection, supabase, game, embeddedGameUrl(game, local), connectEmbeddedMatch);
   }

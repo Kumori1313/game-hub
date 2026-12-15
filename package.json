@@ -22,7 +22,8 @@
     "test:settings": "node --env-file=.env.local scripts/test-settings.mjs",
     "dev:relay": "node --env-file=.env.local --experimental-strip-types scripts/serve-session-test.mjs",
     "test:relay": "node --env-file=.env.local node_modules/@playwright/test/cli.js test relay-room.spec.js",
-    "test:cs-web": "node --env-file=.env.local scripts/test-cs-web.mjs"
+    "test:cs-web": "node --env-file=.env.local scripts/test-cs-web.mjs",
+    "test:embedded-games": "node --env-file=.env.local scripts/test-embedded-games.mjs"
   },
   "repository": {
     "type": "git",

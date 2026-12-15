@@ -1,13 +1,13 @@
 import { defineConfig, loadEnv } from 'vite';
+import { embeddedGames, embeddedGameUrl } from './src/embedded-games.js';
 import { validateClientConfig, securityMeta } from './scripts/security-policy.mjs';
 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const backend = validateClientConfig(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY);
   const local = backend?.hostname === '127.0.0.1' || backend?.hostname === 'localhost';
-  const frames = env.VITE_ENABLE_CS_WEB === 'true'
-    ? [local ? 'http://127.0.0.1:5177/cs-web/' : 'https://vortezler.github.io/Counter-Attack-Web/']
-    : [];
+  const frames = embeddedGames.filter(game => env[game.flag] === 'true')
+    .map(game => embeddedGameUrl(game, local).href);
   return {
     base: '/game-hub/',
     server: {

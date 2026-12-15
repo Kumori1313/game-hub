@@ -28,16 +28,6 @@ const games = [
     players: '1–2 players',
     devPort: 5176,
   },
-  {
-    slug: 'cs-web',
-    title: 'Counter-Attack Web',
-    titleId: 'cs-web-title',
-    linkId: 'cs-web-link',
-    linkLabel: 'Open Counter-Attack Web lobbies',
-    players: '2 players',
-    provider: 'Vortezler',
-    launchPath: '/game-hub/?game=cs-web',
-  },
 ];
 
 function element(tag, className, text) {
@@ -47,13 +37,21 @@ function element(tag, className, text) {
   return node;
 }
 
-export function mountGameCatalog(container, { dev = false } = {}) {
+export function mountGameCatalog(container, { dev = false, embeddedGames = [] } = {}) {
   container.className = 'game-grid';
   container.setAttribute('aria-labelledby', 'entry-title');
   const list = element('ul', 'game-grid-list');
-  for (const game of games) {
+  const embeddedEntries = embeddedGames.map(game => ({
+    ...game,
+    titleId: game.slug + '-title',
+    linkId: game.slug + '-link',
+    linkLabel: 'Open ' + game.title + ' lobbies',
+    players: game.capacity === 2 ? '2 players' : '2–' + game.capacity + ' players',
+    provider: 'Vortezler',
+    launchPath: '/game-hub/?game=' + game.slug,
+  }));
+  for (const game of [...games, ...embeddedEntries]) {
     if (game.slug === 'relay-room' && import.meta.env.VITE_ENABLE_RELAY_ROOM !== 'true') continue;
-    if (game.slug === 'cs-web' && import.meta.env.VITE_ENABLE_CS_WEB !== 'true') continue;
     const card = element('li', 'game-card');
     const title = element('h3', '', game.title);
     title.id = game.titleId;

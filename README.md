@@ -105,3 +105,7 @@ Two guests can play the co-op flashlight prototype through the shared lobby syst
 ## Counter-Attack Web
 
 Open **Counter-Attack Web lobbies** to host or join a two-player match on the game owner’s site. See [Counter-Attack Web integration](docs/cs-web.md) for connection behavior and local tests.
+
+## Prop Hunt and Sniper Duels
+
+Prop Hunt supports 2–6 people and Sniper Duels supports 2–4. Both use Game Hub lobbies and run on the game owner’s site. See [Prop Hunt and Sniper Duels integration](docs/embedded-games.md) for local setup, tests, and rollout.

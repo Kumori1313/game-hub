@@ -48,6 +48,14 @@ export const embeddedGames = [
     livePath: '/jinx-larry/',
     flag: 'VITE_ENABLE_JINX_LARRY',
   },
+  {
+    slug: 'board-games',
+    title: 'Board Game Night',
+    capacity: 6,
+    localPort: 5182,
+    livePath: '/board-games/',
+    flag: 'VITE_ENABLE_BOARD_GAMES',
+  },
 ];
 
 export function embeddedGameUrl(game, local) {

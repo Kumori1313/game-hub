@@ -138,3 +138,12 @@ input[aria-invalid='true'] { border-color: var(--error); }
   padding: 6px 12px;
 }
 .cs-match-stage iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* Board Game Night lobby */
+#bg-discovery select, #bg-room select { font: inherit; font-size: 13px; color: var(--text); background: var(--field); border: 1px solid var(--control-line); border-radius: 3px; min-height: 44px; padding: 8px 10px; }
+.bg-list { list-style: none; margin: 16px 0 0; padding: 0; }
+.bg-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); font-size: 14px; overflow-wrap: anywhere; }
+.bg-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+.bg-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-top: 18px; }
+.bg-fields select { width: 100%; }
+.bg-stage .cs-match-bar { padding: 3px 10px; font-size: 12px; color: var(--muted); }
+.bg-stage .cs-match-bar .secondary { min-height: 32px; padding: 5px 12px; }

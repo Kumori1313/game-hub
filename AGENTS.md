@@ -12,8 +12,9 @@ Game Hub is the discovery site for small multiplayer browser games. It is publis
 | Counter-Attack Web | Another owner's site | Embedded from its own origin | Game Hub lobbies through a message port |
 | Last Shell | `Vortezler/last-shell` | Embedded from its own origin | Game Hub lobbies; rules in SQL, views through a message port |
 | Don't Jinx Larry | `Vortezler/jinx-larry` | Embedded from its own origin | Game Hub lobbies (3–6 players); rules in SQL, views through a message port |
+| Board Game Night | `Vortezler/board-games` | Embedded from its own origin | Game Hub lobbies; rules and bots in SQL, views through a message port |
 
-- `src/`: the hub page. `game-catalog.js` holds the reviewed launch entries; `guest.js` and `guest-ui.js` handle guest identity; `cs-web-room.js` and `cs-web-relay.js` run Counter-Attack Web's lobby and relay.
+- `src/`: the hub page. `game-catalog.js` holds the reviewed launch entries; `guest.js` and `guest-ui.js` handle guest identity; `cs-web-room.js` and `cs-web-relay.js` run Counter-Attack Web's lobby and relay. `last-shell-room.js` and `board-games-room.js` run the lobbies for games whose rules live in SQL.
 - `supabase/`: the single shared backend for the hub and every game. It holds `config.toml`, the SQL migrations, Realtime channel policies, and monitoring queries. Games must not create a second backend.
 - `scripts/`: backend checks, API integration tests, the release check, `security-policy.mjs` (CSP and environment validation), and `serve-session-test.mjs`, which serves the hub and game builds under one origin on port 4175.
 - `tests/`: Node unit tests at the top level; Playwright suites in `tests/browser/`.

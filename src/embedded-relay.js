@@ -20,7 +20,7 @@ export function openEmbeddedRelay({ client, game, room, actor, keys, port }) {
 
   function reportStatus() {
     const peers = [...joined].filter(id => id !== actor).map(id => keys.get(id));
-    const ready = joined.has(actor) && (propHunt ? peers.length > 0 : joined.size === lanes.size && peers.length > 0);
+    const ready = joined.has(actor) && peers.length > 0;
     const message = ready
       ? { type: 'relay-open', ...(propHunt && { peers }) }
       : { type: 'relay-wait' };

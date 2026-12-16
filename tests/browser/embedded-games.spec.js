@@ -32,6 +32,7 @@ for (const game of games) {
               window.gameLaunch = event.data;
               event.ports[0].addEventListener('message', ({ data }) => {
                 if (data?.type === 'relay-packet') observe(data.envelope.packet, 'relay');
+                if (data?.type === 'ended') window.matchEndMessage = data.message;
               });
             });
             const Peer = window.RTCPeerConnection;
@@ -126,6 +127,9 @@ for (const game of games) {
         });
         await host.getByRole('button', { name: 'Leave match', exact: true }).click({ timeout: 10000 });
         await expect(guests[0].getByRole('button', { name: 'Return to lobby' })).toBeVisible();
+        if (game.slug === 'prop-hunt') {
+          await expect.poll(() => guestGames[0].evaluate(() => window.matchEndMessage)).toBe('The host left.');
+        }
       } finally {
         await Promise.all(contexts.map(context => context.close()));
       }

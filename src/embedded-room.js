@@ -55,7 +55,8 @@ export function mountEmbeddedRoom(container, client, game, destination, connect)
     else url.searchParams.delete('room');
     if (url.href !== location.href) history.replaceState(null, '', url);
     if (!next || next.status === 'closed' || !next.playable) {
-      closeBridge('The lobby has ended. Return to Game Hub.');
+      const reason = game.slug === 'prop-hunt' && next?.status === 'closed' ? next.reason : null;
+      closeBridge(reason || 'The lobby has ended. Return to Game Hub.');
       launchId = null;
     } else {
       bridge?.update?.(room);

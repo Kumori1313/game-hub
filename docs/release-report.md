@@ -112,4 +112,9 @@ Rebuys refill only empty stacks between hands, require the current hand/revision
 - All eight Board Game Night migrations applied to local Supabase. The Board Game Night API and 68 game rules and SQL replay tests passed. The backend surface, shared rooms, security, Last Shell, Don't Jinx Larry, and embedded-game API checks passed.
 - All seven Board Game Night Chromium scenarios passed. They completed all six games and covered rematching, changing games in the same lobby, playing with bots, refreshing mid-match, and forfeiting on departure.
 - `npm run test:release` passed the builds and backend checks. Its Chromium suite recorded 26 passes, 19 opt-in skips, and one Relay Room failure. The [Relay Room test](../tests/browser/relay-room.spec.js#L100) expects layout generator version 8, while the tested Relay Room commit reports version 14.
-- Board Game Night remains unlisted on the published hub. The hosted migrations and Actions listing flag are separate activation steps in the [Board Game Night deployment guide](board-games.md#deployment).
+
+## Board Game Night production rollout
+
+- Production Supabase applied the eight Board Game Night migrations (`20261215200000` through `20261215200700`) with the earlier Don't Jinx Larry dispatcher migration (`20261215150000`). The Board Game Night catalog row and all six games are enabled. Don't Jinx Larry remains disabled.
+- The activation build used Game Hub `4fc3f0f1a2f869cc5c9c51ab01767df86a233c95` and the published Board Game Night client `59b0cb4f89964bc0a3cf5bd3f59fa0f930823217`. [Game Hub Pages deployment](https://github.com/Kumori1313/game-hub/actions/runs/49684970079) and [Board Game Night client deployment](https://github.com/Vortezler/board-games/actions/runs/49678114050)
+- One hosted smoke test passed in Chromium 159.0.8154.6 with two anonymous sessions. It checked the public listing and six game choices, joined a code-only lobby, finished Drop Four across both game frames, verified both results, and left the test lobby.

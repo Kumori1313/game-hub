@@ -101,3 +101,15 @@ Configured Hold’em is live. Hosts select starting chips, a supported blind lev
 - Migration `20261118232617` is applied and hosted/local history agrees. Upgrade replay continues an active default-rule hand through the new migration using the old public action endpoint. Hosted checks confirm every existing poker room received its original defaults, with no guest rule-edit, ledger-read, or internal rebuy-helper grant. Old clients can continue default tables and receive a refresh prompt for custom rules.
 
 Rebuys refill only empty stacks between hands, require the current hand/revision, and record each fixed starting-stack issuance in a private ledger. Humans choose whether to rebuy; eligible bots do so automatically. The bounded maximum table supply is 240,000 play chips. Advisor findings remain the documented guest-access/password/private-table notices; the existing local image/development-tool notices remain unchanged. No paid resource, project, plan, or external service was added. Additional poker modes were not part of this release.
+
+## Embedded game fixes and Board Game Night merge
+
+- Game Hub fixes `1b53b78f56436e974d4f9b5f03abf3d50f7d2349` and Board Game Night merge `36dbc1cc878419dbfb614f494ca0792175cfe04e`. The merge matches the tested hub source tree `1cfdd77d2b6928483064c148fdca27809977000e`. [GitHub Pages deployment](https://github.com/Kumori1313/game-hub/actions/runs/49681601748)
+- Browser verification used Playwright 1.65.1 and Chromium 159.0.8154.6 against local Supabase.
+- Embedded clients tested at Prop Hunt `3c830e0a1c9d636ceb6020106725a2b0885d9f45`, Sniper Duels `e34d36e01b971c5e12cb84a4b890d3cbfa1ec0df`, and Board Game Night `59b0cb4f89964bc0a3cf5bd3f59fa0f930823217`.
+- Release matrix checkouts were Tic-Tac-Toe `245ebb204fc6ebcd92d65dcdfec5cc537a8a38b8`, Poker `dfde121d3fadd2c21f1eff3ad47bd85cfb7677f5`, and Relay Room `68a18c37b33b692b78d3066333385687d0bd48d8`.
+- All four Prop Hunt and Sniper Duels browser tests passed across WebRTC and relay, including delivery of the host departure reason to Prop Hunt. The Sniper Duels unit test also covers relay readiness when a guest lane fails at setup or disconnects mid-match.
+- All eight Board Game Night migrations applied to local Supabase. The Board Game Night API and 68 game rules and SQL replay tests passed. The backend surface, shared rooms, security, Last Shell, Don't Jinx Larry, and embedded-game API checks passed.
+- All seven Board Game Night Chromium scenarios passed. They completed all six games and covered rematching, changing games in the same lobby, playing with bots, refreshing mid-match, and forfeiting on departure.
+- `npm run test:release` passed the builds and backend checks. Its Chromium suite recorded 26 passes, 19 opt-in skips, and one Relay Room failure. The [Relay Room test](../tests/browser/relay-room.spec.js#L100) expects layout generator version 8, while the tested Relay Room commit reports version 14.
+- Board Game Night remains unlisted on the published hub. The hosted migrations and Actions listing flag are separate activation steps in the [Board Game Night deployment guide](board-games.md#deployment).

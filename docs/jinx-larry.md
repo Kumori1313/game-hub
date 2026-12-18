@@ -60,10 +60,6 @@ Without Docker, the game repository can stand in for local Supabase: `npm run ba
 
 ## Deployment
 
-Verify the game's Pages build, apply `20261215150000_jinx_larry_rooms.sql`, and set the Hub repository's `VITE_ENABLE_JINX_LARRY` Actions variable to `true`. Publish the Hub update, then enable the catalog row with a follow-up migration, as Last Shell did:
-
-```sql
-update public.game_catalog set playable = true where id = 'jinx-larry';
-```
+Verify the game's Pages build, apply `20261215150000_jinx_larry_rooms.sql`, and set the Hub repository's `VITE_ENABLE_JINX_LARRY` Actions variable to `true`. Publish the Hub update, then enable the catalog row with `20261217120000_enable_jinx_larry.sql`.
 
 See the [release runbook](release-runbook.md). Later question-bank additions are new migrations; applied migrations are never edited.

@@ -7,10 +7,11 @@ const relayEnabled = process.env.VITE_ENABLE_RELAY_ROOM === 'true';
 const roots = {
   ...(relayEnabled ? {'relay-room': resolve(relay,'dist')} : {}),
   'game-hub': resolve('dist'),
+  'sling-fight': resolve(process.env.SLING_FIGHT_SITE_DIR ?? '../sling-fight', 'dist'),
   'poker': resolve(process.env.POKER_SITE_DIR ?? '../poker', 'dist'),
   'tic-tac-toe': resolve(process.env.GAME_SITE_DIR ?? '../tic-tac-toe', 'dist'),
 };
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.wasm': 'application/wasm' };
 const server = createServer(async (request, response) => {
   try {
     const [slug, ...parts] = new URL(request.url, 'http://127.0.0.1').pathname.slice(1).split('/');

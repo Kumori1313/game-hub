@@ -12,8 +12,10 @@ export default defineConfig(({ mode, command }) => {
     base: '/game-hub/',
     server: {
       host: '127.0.0.1', port: 5173, strictPort: true,
-      proxy: env.VITE_ENABLE_RELAY_ROOM === 'true'
-        ? {'/relay-room/': {target:'http://127.0.0.1:5176',ws:true}} : {},
+      proxy: {
+        ...(env.VITE_ENABLE_RELAY_ROOM === 'true' ? { '/relay-room/': { target: 'http://127.0.0.1:5176', ws: true } } : {}),
+        ...(env.VITE_ENABLE_SLING_FIGHT === 'true' ? { '/sling-fight/': { target: 'http://127.0.0.1:5183', ws: true } } : {}),
+      },
     },
     plugins: [{
       name: 'browser-security-policy',

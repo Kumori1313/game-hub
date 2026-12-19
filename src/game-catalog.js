@@ -20,6 +20,15 @@ const games = [
     devPort: 5175,
   },
   {
+    slug: 'sling-fight',
+    title: 'Sling Fight',
+    titleId: 'sling-fight-title',
+    linkId: 'sling-fight-link',
+    linkLabel: 'Open Sling Fight',
+    players: '1–7 players',
+    launchPath: '/sling-fight/',
+  },
+  {
     slug: 'relay-room',
     title: 'Relay Room',
     titleId: 'relay-room-title',
@@ -51,6 +60,7 @@ export function mountGameCatalog(container, { dev = false, embeddedGames = [] } 
     launchPath: '/game-hub/?game=' + game.slug,
   }));
   for (const game of [...games, ...embeddedEntries]) {
+    if (game.slug === 'sling-fight' && import.meta.env.VITE_ENABLE_SLING_FIGHT !== 'true') continue;
     if (game.slug === 'relay-room' && import.meta.env.VITE_ENABLE_RELAY_ROOM !== 'true') continue;
     const card = element('li', 'game-card');
     const title = element('h3', '', game.title);
